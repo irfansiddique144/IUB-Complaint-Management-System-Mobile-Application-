@@ -24,7 +24,7 @@ config = AutoConfig(search_path=str(BASE_DIR))  # Load .env file from BASE_DIR
 SECRET_KEY = config('SECRET_KEY',default='django-insecure-local-development-key-change-me')  # Read secret key from .env file
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG',default=False,cast=bool)
+DEBUG = config('DEBUG', default=False, cast=bool) and not config('RENDER', default=False, cast=bool)
 
 ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS',default='127.0.0.1,localhost').split(',')
                  if host.strip()]  # Read allowed hosts from .env file and split by comma
