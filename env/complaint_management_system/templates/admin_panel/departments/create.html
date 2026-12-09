@@ -1,0 +1,98 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Create Department{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:department_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Departments</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Create Department</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Create Department</h1>
+      <p class="mt-1 text-sm text-slate-500">Add a new university department for complaint routing and staff assignment.</p>
+    </div>
+    <a
+      href="{% url 'admin_panel:department_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to Departments</span>
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="max-w-3xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Department Profile</h2>
+      <p class="text-xs text-slate-500">Enter the department name, mandate description, and active flag.</p>
+    </div>
+
+    <form method="post" action="" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div>
+        <label for="id_name" class="form-label">
+          Department Name <span class="text-rose-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="id_name"
+          name="name"
+          value="{{ form.name.value|default:'' }}"
+          placeholder="e.g., Campus Security & Transport"
+          required
+          class="form-input-control"
+        />
+      </div>
+
+      <div>
+        <label for="id_description" class="form-label">Description</label>
+        <textarea
+          id="id_description"
+          name="description"
+          rows="4"
+          placeholder="Describe the operational responsibilities of this department..."
+          class="form-textarea-control"
+        >{{ form.description.value|default:'' }}</textarea>
+      </div>
+
+      <div>
+        <label for="id_is_active" class="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
+          <input
+            type="checkbox"
+            id="id_is_active"
+            name="is_active"
+            {% if form.is_active.value %}checked{% endif %}
+            class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          <span>
+            <span class="block text-sm font-medium text-slate-900">Department Is Active</span>
+            <span class="block text-xs text-slate-500">Active departments appear in complaint routing and user assignment dropdowns.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:department_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-check"></i>
+          <span>Create Department</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

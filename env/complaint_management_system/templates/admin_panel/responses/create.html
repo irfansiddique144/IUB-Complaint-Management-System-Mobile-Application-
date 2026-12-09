@@ -1,0 +1,120 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Add Complaint Response{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:response_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Responses</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Add Response</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Add Complaint Response</h1>
+      <p class="mt-1 text-sm text-slate-500">Post a public update for the complainant or an internal note for staff.</p>
+    </div>
+    <a
+      href="{% url 'admin_panel:response_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to Responses</span>
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="max-w-3xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Response Entry</h2>
+      <p class="text-xs text-slate-500">Select the target complaint ticket and author your remarks.</p>
+    </div>
+
+    <form method="post" action="" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- Complaint -->
+        <div>
+          <label for="id_complaint" class="form-label">
+            Complaint <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_complaint" name="complaint" class="form-select-control" required>
+            <option value="">Select complaint ticket</option>
+            {% for c in complaints %}
+              <option value="{{ c.id }}" {% if form.complaint.value == c.id|stringformat:"s" %}selected{% endif %}>{{ c.complaint_no }} - {{ c.title|truncatechars:40 }}</option>
+            {% empty %}
+              <option value="" disabled>No complaints available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Responder -->
+        <div>
+          <label for="id_responder" class="form-label">
+            Responder <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_responder" name="responder" class="form-select-control" required>
+            <option value="">Select responder</option>
+            {% for u in responders %}
+              <option value="{{ u.id }}" {% if form.responder.value == u.id|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+            {% empty %}
+              <option value="" disabled>No administrators available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Remarks -->
+        <div class="md:col-span-2">
+          <label for="id_remarks" class="form-label">
+            Remarks <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            id="id_remarks"
+            name="remarks"
+            rows="5"
+            placeholder="Write investigation findings, action plan, or resolution summary..."
+            required
+            class="form-textarea-control"
+          >{{ form.remarks.value|default:'' }}</textarea>
+        </div>
+
+        <!-- Is Internal -->
+        <div class="md:col-span-2">
+          <label for="id_is_internal" class="inline-flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3">
+            <input
+              type="checkbox"
+              id="id_is_internal"
+              name="is_internal"
+              {% if form.is_internal.value %}checked{% endif %}
+              class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>
+              <span class="block text-sm font-medium text-slate-900">Internal Staff Note (Hidden from Complainant)</span>
+              <span class="block text-xs text-slate-600">When checked, this remark is visible only to administrators and assigned staff.</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:response_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Publish Response</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

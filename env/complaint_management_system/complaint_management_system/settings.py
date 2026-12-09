@@ -34,6 +34,7 @@ ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS',default='127.0.
 
 INSTALLED_APPS = [
     'core',
+    'admincontrol',
     'rest_framework',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -46,6 +47,8 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'core.User'  # Use the custom User model
+LOGIN_URL = 'admin_panel:login'
+LOGIN_REDIRECT_URL = 'admin_panel:dashboard'
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this line for CORS headers
@@ -67,7 +70,7 @@ ROOT_URLCONF = 'complaint_management_system.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -154,6 +157,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # For production static files
 STATICFILES_DIRS = [BASE_DIR / 'static']  # For development static files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email

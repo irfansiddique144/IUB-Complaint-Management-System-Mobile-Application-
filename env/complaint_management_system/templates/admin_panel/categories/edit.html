@@ -1,0 +1,91 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Edit Category{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:category_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Categories</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Edit Category</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Edit Category: {{ category.name }}
+      </h1>
+    </div>
+    <a
+      href="{% url 'admin_panel:category_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to Categories</span>
+    </a>
+  </div>
+
+  <!-- Edit Form Card -->
+  <div class="max-w-3xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Category Configuration</h2>
+      <p class="text-xs text-slate-500">Update category metadata or toggle availability.</p>
+    </div>
+
+    <form method="post" action="" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div>
+        <label for="id_name" class="form-label">
+          Category Name <span class="text-rose-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="id_name"
+          name="name"
+          value="{{ category.name }}"
+          required
+          class="form-input-control"
+        />
+      </div>
+
+      <div>
+        <label for="id_description" class="form-label">Description</label>
+        <textarea
+          id="id_description"
+          name="description"
+          rows="4"
+          class="form-textarea-control"
+        >{{ category.description }}</textarea>
+      </div>
+
+      <div>
+        <label for="id_status" class="form-label">
+          Status <span class="text-rose-500">*</span>
+        </label>
+        <select id="id_status" name="status" class="form-select-control" required>
+          <option value="active" {% if category.status == 'active' or not category %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if category.status == 'inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:category_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Update Category</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

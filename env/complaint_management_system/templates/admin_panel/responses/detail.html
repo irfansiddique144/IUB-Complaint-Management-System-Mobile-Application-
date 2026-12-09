@@ -1,0 +1,108 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Response Details{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:response_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Responses</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Response Detail</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Response for {{ response.complaint.complaint_no }}
+      </h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href="{% url 'admin_panel:response_list' %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+      >
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>Back</span>
+      </a>
+      <a
+        href="{% url 'admin_panel:response_edit' response.id|default:1 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+      >
+        <i class="fa-regular fa-pen-to-square"></i>
+        <span>Edit Response</span>
+      </a>
+      <button
+        type="button"
+        data-delete-trigger
+        data-delete-name="Response on {{ response.complaint.complaint_no }}"
+        data-delete-url="{% url 'admin_panel:response_delete' response.id|default:1 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+      >
+        <i class="fa-regular fa-trash-can"></i>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Detail Card -->
+  <div class="max-w-4xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <i class="fa-regular fa-comment-dots"></i>
+        </span>
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Response Record</h2>
+          <p class="text-xs text-slate-500">Linked complaint &amp; responder remarks</p>
+        </div>
+      </div>
+      {% if response.is_internal %}
+        <span class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+          <i class="fa-solid fa-lock text-[10px]"></i> Internal Note
+        </span>
+      {% else %}
+        <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 border border-sky-200">
+          <i class="fa-solid fa-globe text-[10px]"></i> Public Reply
+        </span>
+      {% endif %}
+    </div>
+
+    <dl class="divide-y divide-slate-100 px-6">
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Complaint</dt>
+        <dd class="text-sm font-semibold text-indigo-600 sm:col-span-2">
+          <a href="{% url 'admin_panel:complaint_detail' response.complaint.id|default:2 %}{# Placeholder route #}" class="hover:underline">
+            {{ response.complaint.complaint_no }} &mdash; {{ response.complaint.title }}
+          </a>
+        </dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Responder</dt>
+        <dd class="text-sm font-semibold text-slate-900 sm:col-span-2">{{ response.responder.username }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Remarks</dt>
+        <dd class="text-sm leading-relaxed text-slate-700 sm:col-span-2">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            {{ response.remarks }}
+          </div>
+        </dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Is Internal</dt>
+        <dd class="text-sm text-slate-900 sm:col-span-2">{% if response.is_internal %}Yes (Staff Only){% else %}No (Visible to Submitter){% endif %}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Created At</dt>
+        <dd class="text-sm text-slate-700 sm:col-span-2">{{ response.created_at|date:"M d, Y · h:i A" }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Last Updated</dt>
+        <dd class="text-sm text-slate-700 sm:col-span-2">{{ response.updated_at|date:"M d, Y · h:i A" }}</dd>
+      </div>
+    </dl>
+  </div>
+{% endblock %}

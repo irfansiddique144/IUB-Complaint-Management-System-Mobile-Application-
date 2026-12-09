@@ -1,0 +1,84 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Status History Detail{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:status_history_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Status History</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Audit Detail</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Status Transition: {{ history.complaint.complaint_no }}
+      </h1>
+    </div>
+
+    <a
+      href="{% url 'admin_panel:status_history_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to Status History</span>
+    </a>
+  </div>
+
+  <!-- Detail Card -->
+  <div class="max-w-4xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </span>
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Audit Log Entry</h2>
+          <p class="text-xs text-slate-500">Immutable status transition record</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="badge-pending">{{ history.old_status|title }}</span>
+        <i class="fa-solid fa-arrow-right text-slate-400"></i>
+        <span class="badge-in-progress">{{ history.new_status|title }}</span>
+      </div>
+    </div>
+
+    <dl class="divide-y divide-slate-100 px-6">
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Complaint</dt>
+        <dd class="text-sm font-semibold text-indigo-600 sm:col-span-2">
+          <a href="{% url 'admin_panel:complaint_detail' history.complaint.id|default:2 %}{# Placeholder route #}" class="hover:underline">
+            {{ history.complaint.complaint_no }} &mdash; {{ history.complaint.title }}
+          </a>
+        </dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Changed By</dt>
+        <dd class="text-sm font-semibold text-slate-900 sm:col-span-2">{{ history.changed_by.username }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Old Status</dt>
+        <dd class="text-sm sm:col-span-2"><span class="badge-pending">{{ history.old_status|title }}</span></dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">New Status</dt>
+        <dd class="text-sm sm:col-span-2"><span class="badge-in-progress">{{ history.new_status|title }}</span></dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Note</dt>
+        <dd class="text-sm leading-relaxed text-slate-700 sm:col-span-2">
+          {{ history.note }}
+        </dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Timestamp</dt>
+        <dd class="text-sm text-slate-700 sm:col-span-2">{{ history.created_at|date:"M d, Y · h:i A" }}</dd>
+      </div>
+    </dl>
+  </div>
+{% endblock %}

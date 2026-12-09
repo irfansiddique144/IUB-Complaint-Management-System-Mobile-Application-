@@ -1,0 +1,92 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Category Details{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:category_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Categories</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">{{ category.name }}</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ category.name }}</h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href="{% url 'admin_panel:category_list' %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+      >
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>Back</span>
+      </a>
+      <a
+        href="{% url 'admin_panel:category_edit' category.id|default:1 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+      >
+        <i class="fa-regular fa-pen-to-square"></i>
+        <span>Edit Category</span>
+      </a>
+      <button
+        type="button"
+        data-delete-trigger
+        data-delete-name="{{ category.name }}"
+        data-delete-url="{% url 'admin_panel:category_delete' category.id|default:1 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+      >
+        <i class="fa-regular fa-trash-can"></i>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Detail Card -->
+  <div class="max-w-4xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+      <div class="flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <i class="fa-solid fa-tags"></i>
+        </span>
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Category Metadata</h2>
+          <p class="text-xs text-slate-500">Taxonomy configuration and audit timestamps</p>
+        </div>
+      </div>
+      {% if category.status == 'inactive' %}
+        <span class="badge-low">Inactive</span>
+      {% else %}
+        <span class="badge-resolved">Active</span>
+      {% endif %}
+    </div>
+
+    <dl class="divide-y divide-slate-100 px-6">
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Category Name</dt>
+        <dd class="text-sm font-semibold text-slate-900 sm:col-span-2">{{ category.name }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Description</dt>
+        <dd class="text-sm leading-relaxed text-slate-700 sm:col-span-2">
+          {{ category.description|default:"No description provided." }}
+        </dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Status</dt>
+        <dd class="text-sm text-slate-900 sm:col-span-2">{{ category.get_status_display }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Created At</dt>
+        <dd class="text-sm text-slate-700 sm:col-span-2">{{ category.created_at|date:"M d, Y · h:i A" }}</dd>
+      </div>
+      <div class="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+        <dt class="text-sm font-medium text-slate-500">Last Updated</dt>
+        <dd class="text-sm text-slate-700 sm:col-span-2">{{ category.updated_at|date:"M d, Y · h:i A" }}</dd>
+      </div>
+    </dl>
+  </div>
+{% endblock %}

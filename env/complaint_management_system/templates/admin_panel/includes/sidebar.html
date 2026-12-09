@@ -1,0 +1,207 @@
+{% load static %}
+<aside
+  id="admin-sidebar"
+  class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-slate-900 text-slate-300 transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-slate-800"
+  aria-label="Sidebar Navigation"
+>
+  <!-- Sidebar Brand Header -->
+  <div class="flex h-16 items-center justify-between border-b border-slate-800/90 px-5">
+    <a
+      href="{% url 'admin_panel:dashboard' %}{# Placeholder route - map in urls.py #}"
+      class="flex items-center gap-3"
+    >
+      <img
+        src="{% static 'images/logo.png' %}"
+        alt="UniResolve CMS Logo"
+        class="h-9 w-9 rounded-xl object-cover shadow-md ring-1 ring-white/10"
+      />
+      <div class="sidebar-brand-text">
+        <span class="block text-sm font-bold tracking-tight text-white">UniResolve CMS</span>
+        <span class="block text-[11px] font-medium text-indigo-300/80">Admin Control Panel</span>
+      </div>
+    </a>
+
+    <!-- Mobile Close Button -->
+    <button
+      id="sidebar-close-btn"
+      type="button"
+      class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+      aria-label="Close sidebar"
+    >
+      <i class="fa-solid fa-xmark text-base"></i>
+    </button>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="flex-1 space-y-6 overflow-y-auto px-3.5 py-5 custom-scrollbar-dark">
+    <!-- Primary Navigation Group -->
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sidebar-section-label">
+        Overview
+      </p>
+      <ul class="space-y-1">
+        <li>
+          <a
+            href="{% url 'admin_panel:dashboard' %}{# Placeholder route - map in urls.py #}"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all {% if active_nav == 'dashboard' or not active_nav %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-chart-line w-5 text-center text-sm {% if active_nav == 'dashboard' or not active_nav %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Dashboard</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Operations Group -->
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sidebar-section-label">
+        Operations &amp; Tickets
+      </p>
+      <ul class="space-y-1">
+        <!-- Expandable: Complaint Management -->
+        <li data-nav-group>
+          <button
+            type="button"
+            data-nav-group-toggle
+            aria-expanded="{% if active_nav == 'complaints' %}true{% else %}false{% endif %}"
+            class="sidebar-nav-link group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all {% if active_nav == 'complaints' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-ticket w-5 text-center text-sm {% if active_nav == 'complaints' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Complaint Management</span>
+            <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+              {{ request.user.assigned_complaints.count }}
+            </span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200 {% if active_nav == 'complaints' %}rotate-180{% endif %}" data-nav-chevron></i>
+          </button>
+          <ul data-nav-submenu class="mt-1 space-y-1 pl-9 pr-2 {% if active_nav != 'complaints' %}hidden{% endif %}">
+            <li>
+              <a
+                href="{% url 'admin_panel:complaint_list' %}{# Placeholder route - map in urls.py #}"
+                class="block rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {% if active_subnav == 'complaint_list' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800/60 hover:text-white{% endif %}"
+              >
+                All Complaints
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Responses -->
+        <li>
+          <a
+            href="{% url 'admin_panel:response_list' %}{# Placeholder route - map in urls.py #}"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all {% if active_nav == 'responses' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-comments w-5 text-center text-sm {% if active_nav == 'responses' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Responses</span>
+          </a>
+        </li>
+
+        <!-- Status History -->
+        <li>
+          <a
+            href="{% url 'admin_panel:status_history_list' %}{# Placeholder route - map in urls.py #}"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all {% if active_nav == 'status_history' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-clock-rotate-left w-5 text-center text-sm {% if active_nav == 'status_history' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Status History</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Directory & Taxonomy Group -->
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sidebar-section-label">
+        Directory &amp; Setup
+      </p>
+      <ul class="space-y-1">
+        <!-- Expandable: User Management -->
+        <li data-nav-group>
+          <button
+            type="button"
+            data-nav-group-toggle
+            aria-expanded="{% if active_nav == 'users' %}true{% else %}false{% endif %}"
+            class="sidebar-nav-link group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all {% if active_nav == 'users' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-users w-5 text-center text-sm {% if active_nav == 'users' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">User Management</span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200 {% if active_nav == 'users' %}rotate-180{% endif %}" data-nav-chevron></i>
+          </button>
+          <ul data-nav-submenu class="mt-1 space-y-1 pl-9 pr-2 {% if active_nav != 'users' %}hidden{% endif %}">
+            <li>
+              <a
+                href="{% url 'admin_panel:user_list' %}{# Placeholder route - map in urls.py #}"
+                class="block rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {% if active_subnav == 'user_list' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800/60 hover:text-white{% endif %}"
+              >
+                All Users
+              </a>
+            </li>
+            <li>
+              <a
+                href="{% url 'admin_panel:user_create' %}{# Placeholder route - map in urls.py #}"
+                class="block rounded-lg px-3 py-1.5 text-xs font-medium transition-colors {% if active_subnav == 'user_create' %}bg-slate-800 text-white{% else %}text-slate-400 hover:bg-slate-800/60 hover:text-white{% endif %}"
+              >
+                Add User
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Categories -->
+        <li>
+          <a
+            href="{% url 'admin_panel:category_list' %}{# Placeholder route - map in urls.py #}"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all {% if active_nav == 'categories' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-tags w-5 text-center text-sm {% if active_nav == 'categories' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Categories</span>
+          </a>
+        </li>
+
+        <!-- Departments -->
+        <li>
+          <a
+            href="{% url 'admin_panel:department_list' %}{# Placeholder route - map in urls.py #}"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all {% if active_nav == 'departments' %}bg-indigo-600 text-white shadow-md shadow-indigo-950/50{% else %}text-slate-300 hover:bg-slate-800/80 hover:text-white{% endif %}"
+          >
+            <i class="fa-solid fa-building-columns w-5 text-center text-sm {% if active_nav == 'departments' %}text-white{% else %}text-slate-400 group-hover:text-indigo-400{% endif %}"></i>
+            <span class="sidebar-link-text flex-1">Departments</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- System Group -->
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sidebar-section-label">
+        System
+      </p>
+      <ul class="space-y-1">
+        <li>
+          <a
+            href="#settings"
+            class="sidebar-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition-all hover:bg-slate-800/80 hover:text-white"
+          >
+            <i class="fa-solid fa-gear w-5 text-center text-sm text-slate-400 group-hover:text-indigo-400"></i>
+            <span class="sidebar-link-text flex-1">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Sidebar Footer Summary Card -->
+  <div class="border-t border-slate-800/90 p-4">
+    <div class="rounded-xl bg-slate-800/70 p-3.5 border border-slate-700/60">
+      <div class="flex items-center gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-white truncate">{{ request.user.campus|default:"Campus not set" }}</p>
+          <p class="text-[11px] text-slate-400 truncate">Admin control panel</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</aside>

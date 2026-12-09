@@ -1,0 +1,300 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Complaint {{ complaint.complaint_no }}{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:complaint_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Complaints</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">{{ complaint.complaint_no }}</span>
+      </nav>
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+          {{ complaint.title }}
+        </h1>
+      </div>
+      <p class="mt-1 text-xs font-mono font-semibold text-indigo-600">
+        Ticket #{{ complaint.complaint_no }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        href="{% url 'admin_panel:complaint_list' %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+      >
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>Back</span>
+      </a>
+      <a
+        href="{% url 'admin_panel:response_create' %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+      >
+        <i class="fa-regular fa-comment-dots"></i>
+        <span>Add Response</span>
+      </a>
+      <a
+        href="{% url 'admin_panel:complaint_edit' complaint.id|default:2 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+      >
+        <i class="fa-regular fa-pen-to-square"></i>
+        <span>Edit Ticket</span>
+      </a>
+      <button
+        type="button"
+        data-delete-trigger
+        data-delete-name="{{ complaint.complaint_no }}"
+        data-delete-url="{% url 'admin_panel:complaint_delete' complaint.id|default:2 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+      >
+        <i class="fa-regular fa-trash-can"></i>
+        <span>Delete</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Two-Column Grid -->
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <!-- Left Column (2/3): Description, Attachment, Responses, Status History & Timeline -->
+    <div class="space-y-6 lg:col-span-2">
+      <!-- Complaint Description & Attachment Card -->
+      <section class="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-2.5">
+            {% if complaint.status == 'resolved' %}
+              <span class="badge-resolved">Resolved</span>
+            {% elif complaint.status == 'rejected' %}
+              <span class="badge-rejected">Rejected</span>
+            {% elif complaint.status == 'pending' %}
+              <span class="badge-pending">Pending</span>
+            {% else %}
+              <span class="badge-in-progress">In Progress</span>
+            {% endif %}
+
+            {% if complaint.priority == 'urgent' %}
+              <span class="badge-urgent">Urgent Priority</span>
+            {% elif complaint.priority == 'medium' %}
+              <span class="badge-medium">Medium Priority</span>
+            {% elif complaint.priority == 'low' %}
+              <span class="badge-low">Low Priority</span>
+            {% else %}
+              <span class="badge-high">High Priority</span>
+            {% endif %}
+          </div>
+          <span class="text-xs text-slate-500">
+            Submitted on {{ complaint.created_at|date:"M d, Y · h:i A" }}
+          </span>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">Complaint Description</h2>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-700">
+            {{ complaint.description }}
+          </p>
+        </div>
+
+        <!-- Attachment Preview / Download UI -->
+        <div class="border-t border-slate-100 pt-5">
+          <h3 class="text-sm font-semibold text-slate-900">Attachment</h3>
+          {% if complaint.attachment %}
+            <div class="mt-3 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
+                  <i class="fa-regular fa-file-pdf text-lg"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">{{ complaint.attachment.name }}</p>
+                  <p class="text-xs text-slate-500">Uploaded evidence document</p>
+                </div>
+              </div>
+              <a
+                href="{{ complaint.attachment.url }}"
+                download
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <i class="fa-solid fa-download"></i>
+                <span>Download</span>
+              </a>
+            </div>
+          {% else %}
+            <p class="mt-3 text-sm text-slate-500">No attachment was uploaded.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Section 1: Complaint Responses -->
+      <section class="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Complaint Responses</h2>
+            <p class="text-xs text-slate-500">Official remarks and internal staff notes linked to this ticket</p>
+          </div>
+          <a
+            href="{% url 'admin_panel:response_create' %}?complaint={{ complaint.id }}"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            <i class="fa-solid fa-reply"></i>
+            <span>Add Remark</span>
+          </a>
+        </div>
+
+        <div class="divide-y divide-slate-100 p-6 space-y-5">
+          {% if complaint %}
+            {% for resp in responses %}
+              <div class="pt-4 first:pt-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 uppercase">
+                      {{ resp.responder.username|slice:":2" }}
+                    </span>
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">{{ resp.responder.username }}</p>
+                      <p class="text-xs text-slate-400">{{ resp.created_at|date:"M d, Y · h:i A" }}</p>
+                    </div>
+                  </div>
+                  {% if resp.is_internal %}
+                    <span class="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                      <i class="fa-solid fa-lock text-[10px]"></i> Internal Note
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 border border-sky-200">
+                      <i class="fa-solid fa-globe text-[10px]"></i> Public Reply
+                    </span>
+                  {% endif %}
+                </div>
+                <p class="mt-3 rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700 border border-slate-100">
+                  {{ resp.remarks }}
+                </p>
+              </div>
+            {% empty %}
+              <p class="text-sm text-slate-500">No responses recorded yet.</p>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Section 2 & 3: Status History & Complaint Timeline -->
+      <section class="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Complaint Timeline &amp; Status History</h2>
+            <p class="text-xs text-slate-500">Chronological audit trail of state transitions and assignments</p>
+          </div>
+          <a
+            href="{% url 'admin_panel:status_history_create' %}?complaint={{ complaint.id }}"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+          >
+            + Log Status Change
+          </a>
+        </div>
+
+        <div class="p-6">
+          <ol class="relative border-l-2 border-slate-200 ml-3 space-y-6">
+            {% if complaint %}
+              {% for entry in status_history %}
+                <li class="ml-6">
+                  <span class="absolute -left-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white ring-4 ring-white">
+                    <i class="fa-solid fa-arrows-rotate text-[9px]"></i>
+                  </span>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="badge-low">{{ entry.old_status|title }}</span>
+                      <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                      <span class="badge-in-progress">{{ entry.new_status|title }}</span>
+                    </div>
+                    <time class="text-xs text-slate-400">{{ entry.created_at|date:"M d, Y · h:i A" }}</time>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-700">{{ entry.note }}</p>
+                  <p class="mt-1 text-xs text-slate-500">Changed by <strong>{{ entry.changed_by.username }}</strong></p>
+                </li>
+              {% empty %}
+                <li class="ml-6 text-sm text-slate-500">No status transitions recorded.</li>
+              {% endfor %}
+            {% endif %}
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column (1/3): Metadata & Submitted User Information -->
+    <aside class="space-y-6">
+      <!-- Complaint Metadata Card -->
+      <div class="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">Ticket Properties</h2>
+        <dl class="mt-4 space-y-3.5 text-sm">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Complaint No</dt>
+            <dd class="font-mono text-xs font-semibold text-indigo-600">{{ complaint.complaint_no }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Category</dt>
+            <dd class="font-medium text-slate-900">{{ complaint.category.name }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Department</dt>
+            <dd class="font-medium text-slate-900">{{ complaint.department.name|default:"Unassigned" }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Assigned Staff</dt>
+            <dd class="font-medium text-slate-900">{{ complaint.assigned_to.username|default:"Unassigned" }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+            <dt class="text-slate-500">Created Date</dt>
+            <dd class="text-xs font-medium text-slate-700">{{ complaint.created_at|date:"M d, Y · h:i A" }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Updated Date</dt>
+            <dd class="text-xs font-medium text-slate-700">{{ complaint.updated_at|date:"M d, Y · h:i A" }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-slate-500">Resolved Date</dt>
+            <dd class="text-xs font-medium text-slate-500">{{ complaint.resolved_at|date:"M d, Y · h:i A"|default:"Not resolved" }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Submitted User Card -->
+      <div class="rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900 border-b border-slate-100 pb-3">Submitted User</h2>
+        <div class="mt-4 flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-bold text-sky-700">
+            {{ complaint.user.username|slice:":2"|upper }}
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-slate-900">{{ complaint.user.username }}</p>
+            <p class="truncate text-xs text-slate-500">{{ complaint.user.email }}</p>
+          </div>
+        </div>
+        <dl class="mt-4 space-y-2.5 text-xs border-t border-slate-100 pt-4">
+          <div class="flex justify-between">
+            <dt class="text-slate-500">Campus</dt>
+            <dd class="font-medium text-slate-800">{{ complaint.user.campus|default:"Not set" }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-500">Department</dt>
+            <dd class="font-medium text-slate-800">{{ complaint.user.department|default:"Unassigned" }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-500">Phone</dt>
+            <dd class="font-medium text-slate-800">{{ complaint.user.phone_number|default:"Not set" }}</dd>
+          </div>
+        </dl>
+        <div class="mt-4">
+          <a
+            href="{% url 'admin_panel:user_detail' complaint.user.id %}"
+            class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            <span>View User Profile</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

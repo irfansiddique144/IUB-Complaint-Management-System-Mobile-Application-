@@ -1,0 +1,129 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Record Status Change{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:status_history_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Status History</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Record Status Change</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Record Status Transition</h1>
+      <p class="mt-1 text-sm text-slate-500">Log a complaint status transition with an explanatory audit note.</p>
+    </div>
+    <a
+      href="{% url 'admin_panel:status_history_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to History</span>
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="max-w-3xl rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Status Audit Entry</h2>
+      <p class="text-xs text-slate-500">Specify the complaint, previous/target statuses, acting staff member, and note.</p>
+    </div>
+
+    <form method="post" action="" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- Complaint -->
+        <div>
+          <label for="id_complaint" class="form-label">
+            Complaint <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_complaint" name="complaint" class="form-select-control" required>
+            <option value="">Select complaint ticket</option>
+            {% for c in complaints %}
+              <option value="{{ c.id }}" {% if form.complaint.value == c.id|stringformat:"s" %}selected{% endif %}>{{ c.complaint_no }} - {{ c.title|truncatechars:40 }}</option>
+            {% empty %}
+              <option value="" disabled>No complaints available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Changed By -->
+        <div>
+          <label for="id_changed_by" class="form-label">
+            Changed By <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_changed_by" name="changed_by" class="form-select-control" required>
+            <option value="">Select staff user</option>
+            {% for u in users %}
+              <option value="{{ u.id }}" {% if form.changed_by.value == u.id|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+            {% empty %}
+              <option value="" disabled>No administrators available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Old Status -->
+        <div>
+          <label for="id_old_status" class="form-label">
+            Old Status <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_old_status" name="old_status" class="form-select-control" required>
+            <option value="pending" {% if form.old_status.value == 'pending' or not form.old_status.value %}selected{% endif %}>Pending</option>
+            <option value="in_progress" {% if form.old_status.value == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if form.old_status.value == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if form.old_status.value == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <!-- New Status -->
+        <div>
+          <label for="id_new_status" class="form-label">
+            New Status <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_new_status" name="new_status" class="form-select-control" required>
+            <option value="pending" {% if form.new_status.value == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="in_progress" {% if form.new_status.value == 'in_progress' or not form.new_status.value %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if form.new_status.value == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if form.new_status.value == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <!-- Note -->
+        <div class="md:col-span-2">
+          <label for="id_note" class="form-label">
+            Transition Note <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            id="id_note"
+            name="note"
+            rows="4"
+            placeholder="Explain why the complaint status was updated..."
+            required
+            class="form-textarea-control"
+          >{{ form.note.value|default:'' }}</textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:status_history_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-check"></i>
+          <span>Log Status Change</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>{% block title %}Admin Dashboard{% endblock %} | UniResolve CMS</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome 6 CDN -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- Custom Admin Panel Stylesheet -->
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261209" />
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-700 font-sans">
+  <div id="admin-layout" class="flex min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div
+      id="sidebar-backdrop"
+      class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm transition-opacity lg:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Sidebar Navigation -->
+    {% include 'admin_panel/includes/sidebar.html' %}
+
+    <!-- Main Application Shell -->
+    <div id="main-wrapper" class="flex flex-1 flex-col min-w-0 transition-all duration-300 lg:pl-72">
+      <!-- Sticky Top Header -->
+      {% include 'admin_panel/includes/header.html' %}
+
+      <!-- Main Page Content -->
+      <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl space-y-6">
+          <!-- Flash / Alert Messages -->
+          {% include 'admin_panel/includes/messages.html' %}
+          {% if form.errors %}
+            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
+              <p class="font-semibold">Please correct the highlighted form details and try again.</p>
+              <ul class="mt-2 list-inside list-disc">
+                {% for field, errors in form.errors.items %}
+                  {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <!-- Page Content Block -->
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+
+      <!-- Footer -->
+      {% include 'admin_panel/includes/footer.html' %}
+    </div>
+  </div>
+
+  <!-- Global Delete Confirmation Modal -->
+  <div
+    id="delete-confirm-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+  >
+    <div id="delete-modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start gap-4">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="delete-modal-title" class="text-base font-semibold text-slate-900">
+            Confirm Deletion
+          </h3>
+          <p class="mt-1.5 text-sm text-slate-600">
+            Are you sure you want to delete
+            <span id="delete-modal-target" class="font-semibold text-slate-900">this record</span>?
+            This action cannot be undone and will permanently remove the selected entry.
+          </p>
+        </div>
+      </div>
+
+      <form id="delete-modal-form" method="post" action="#" class="mt-6 flex items-center justify-end gap-3">
+        {% csrf_token %}
+        <button
+          type="button"
+          data-modal-close="delete-confirm-modal"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+        >
+          <i class="fa-regular fa-trash-can"></i>
+          <span>Delete Record</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Admin Panel Scripts -->
+  <script src="{% static 'js/admin.js' %}?v=20261209"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

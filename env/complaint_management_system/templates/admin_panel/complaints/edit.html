@@ -1,0 +1,188 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Edit Complaint{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:complaint_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Complaints</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Edit {{ complaint.complaint_no }}</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Edit Complaint: <span class="font-mono text-indigo-600">{{ complaint.complaint_no }}</span>
+      </h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <a
+        href="{% url 'admin_panel:complaint_detail' complaint.id|default:2 %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+      >
+        <i class="fa-regular fa-eye text-xs"></i>
+        <span>View Ticket</span>
+      </a>
+      <a
+        href="{% url 'admin_panel:complaint_list' %}{# Placeholder route #}"
+        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+      >
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>Back</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Edit Form Card -->
+  <div class="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Update Complaint Record</h2>
+      <p class="text-xs text-slate-500">Reassign department, update priority/status, or replace attached evidence.</p>
+    </div>
+
+    <form method="post" action="" enctype="multipart/form-data" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- Title -->
+        <div class="md:col-span-2">
+          <label for="id_title" class="form-label">
+            Complaint Title <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="id_title"
+            name="title"
+            value="{{ complaint.title }}"
+            required
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Description -->
+        <div class="md:col-span-2">
+          <label for="id_description" class="form-label">
+            Description <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            id="id_description"
+            name="description"
+            rows="5"
+            required
+            class="form-textarea-control"
+          >{{ complaint.description }}</textarea>
+        </div>
+
+        <!-- User -->
+        <div>
+          <label for="id_user" class="form-label">Submitted By (User) <span class="text-rose-500">*</span></label>
+          <select id="id_user" name="user" class="form-select-control" required>
+            {% for u in users %}
+              <option value="{{ u.id }}" {% if complaint.user_id == u.id %}selected{% endif %}>{{ u.username }}</option>
+            {% empty %}
+              <option value="" disabled>No users available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Category -->
+        <div>
+          <label for="id_category" class="form-label">Category <span class="text-rose-500">*</span></label>
+          <select id="id_category" name="category" class="form-select-control" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if complaint.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% empty %}
+              <option value="" disabled>No categories available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Department -->
+        <div>
+          <label for="id_department" class="form-label">Department <span class="text-rose-500">*</span></label>
+          <select id="id_department" name="department" class="form-select-control" required>
+            {% for dept in departments %}
+              <option value="{{ dept.id }}" {% if complaint.department_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+            {% empty %}
+              <option value="" disabled>No departments available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Assigned To -->
+        <div>
+          <label for="id_assigned_to" class="form-label">Assigned To (Staff)</label>
+          <select id="id_assigned_to" name="assigned_to" class="form-select-control">
+            <option value="">Unassigned</option>
+            {% for staff in staff_users %}
+              <option value="{{ staff.id }}" {% if complaint.assigned_to_id == staff.id %}selected{% endif %}>{{ staff.username }}</option>
+            {% empty %}
+              <option value="" disabled>No administrators available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Priority -->
+        <div>
+          <label for="id_priority" class="form-label">Priority <span class="text-rose-500">*</span></label>
+          <select id="id_priority" name="priority" class="form-select-control" required>
+            <option value="low" {% if complaint.priority == 'low' %}selected{% endif %}>Low</option>
+            <option value="medium" {% if complaint.priority == 'medium' %}selected{% endif %}>Medium</option>
+            <option value="high" {% if complaint.priority == 'high' or not complaint %}selected{% endif %}>High</option>
+            <option value="urgent" {% if complaint.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+          </select>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label for="id_status" class="form-label">Status <span class="text-rose-500">*</span></label>
+          <select id="id_status" name="status" class="form-select-control" required>
+            <option value="pending" {% if complaint.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="in_progress" {% if complaint.status == 'in_progress' or not complaint %}selected{% endif %}>In Progress</option>
+            <option value="resolved" {% if complaint.status == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if complaint.status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+
+        <!-- Attachment -->
+        <div class="md:col-span-2">
+          <label for="id_attachment" class="form-label">Attachment</label>
+          <div class="mb-3 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs">
+            <div class="flex items-center gap-2.5 text-slate-700">
+              <i class="fa-regular fa-file-lines text-indigo-600 text-base"></i>
+              <span>Current file: <strong>{{ complaint.attachment.name|default:"No attachment" }}</strong></span>
+            </div>
+            {% if complaint.attachment %}
+              <a href="{{ complaint.attachment.url }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Download</a>
+            {% endif %}
+          </div>
+          <input
+            type="file"
+            id="id_attachment"
+            name="attachment"
+            class="block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:complaint_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Save Changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

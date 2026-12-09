@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Sign In | UniResolve CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-700">
+  <main class="mx-auto flex min-h-screen max-w-md items-center px-5">
+    <section class="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <h1 class="text-2xl font-bold text-slate-900">Admin sign in</h1>
+      <p class="mt-2 text-sm text-slate-500">Sign in with an administrator account to continue.</p>
+      {% if form.errors %}
+        <p class="mt-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700" role="alert">
+          The username or password was not accepted.
+        </p>
+      {% endif %}
+      <form method="post" class="mt-6 space-y-4">
+        {% csrf_token %}
+        <div>
+          <label for="id_username" class="form-label">Username</label>
+          <input id="id_username" name="username" type="text" autocomplete="username" required class="form-input-control">
+        </div>
+        <div>
+          <label for="id_password" class="form-label">Password</label>
+          <input id="id_password" name="password" type="password" autocomplete="current-password" required class="form-input-control">
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+          Sign in
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

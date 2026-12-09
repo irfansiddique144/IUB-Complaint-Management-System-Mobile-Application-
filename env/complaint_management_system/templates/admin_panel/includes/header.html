@@ -1,0 +1,187 @@
+{% load static %}
+<header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+  <div class="flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <!-- Left Section: Sidebar Toggle + Mobile Brand + Search -->
+    <div class="flex flex-1 items-center gap-3 sm:gap-4">
+      <!-- Mobile & Desktop Sidebar Toggle -->
+      <button
+        id="sidebar-toggle-btn"
+        type="button"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        aria-label="Toggle navigation sidebar"
+        aria-expanded="true"
+      >
+        <i class="fa-solid fa-bars text-base"></i>
+      </button>
+
+      <!-- Compact Brand Badge (visible on mobile or collapsed sidebar) -->
+      <a
+        href="{% url 'admin_panel:dashboard' %}{# Placeholder route - map in urls.py #}"
+        class="flex items-center gap-2.5 lg:hidden"
+      >
+        <img
+          src="{% static 'images/logo.png' %}"
+          alt="UniResolve CMS Logo"
+          class="h-8 w-8 rounded-lg object-cover shadow-sm"
+        />
+        <span class="text-sm font-bold tracking-tight text-slate-900">UniResolve CMS</span>
+      </a>
+
+      <!-- Global Header Search Bar -->
+      <form
+        method="get"
+        action="{% url 'admin_panel:complaint_list' %}{# Placeholder route - map in urls.py #}"
+        class="hidden md:block w-full max-w-md"
+      >
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </span>
+          <input
+            type="search"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search complaints, ticket #, users, departments..."
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-14 text-sm text-slate-700 placeholder-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+            <kbd class="hidden sm:inline-flex items-center rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-400">
+              Ctrl K
+            </kbd>
+          </span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Section: Notifications + Admin Profile -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Notifications Dropdown -->
+      <div class="relative" data-dropdown>
+        <button
+          type="button"
+          data-dropdown-toggle
+          aria-expanded="false"
+          aria-label="Open notifications"
+          class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <i class="fa-regular fa-bell text-base"></i>
+          <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-white">
+            {{ request.user.assigned_complaints.count }}
+          </span>
+        </button>
+
+        <div
+          data-dropdown-menu
+          class="hidden absolute right-0 mt-2 w-80 sm:w-96 origin-top-right rounded-xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden"
+        >
+          <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Notifications</h3>
+              <p class="text-xs text-slate-500">Your assigned complaints</p>
+            </div>
+          </div>
+
+          <div class="max-h-80 divide-y divide-slate-100 overflow-y-auto custom-scrollbar">
+            {% for complaint in request.user.assigned_complaints.all|slice:":4" %}
+              <a href="{% url 'admin_panel:complaint_detail' complaint.id %}" class="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50">
+                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                  <i class="fa-solid fa-ticket text-xs"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold text-slate-900">{{ complaint.get_status_display }} complaint</p>
+                  <p class="mt-0.5 truncate text-xs text-slate-600">{{ complaint.complaint_no }}: {{ complaint.title }}</p>
+                  <p class="mt-1 text-[11px] text-slate-400">{{ complaint.updated_at|timesince }} ago</p>
+                </div>
+              </a>
+            {% empty %}
+              <p class="px-4 py-6 text-center text-xs text-slate-500">No complaints are assigned to you.</p>
+            {% endfor %}
+          </div>
+
+          <div class="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-center">
+            <a
+              href="{% url 'admin_panel:status_history_list' %}{# Placeholder route - map in urls.py #}"
+              class="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              View all activity logs <i class="fa-solid fa-arrow-right ml-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="hidden sm:block h-7 w-px bg-slate-200"></div>
+
+      <!-- Admin Profile Dropdown -->
+      <div class="relative" data-dropdown>
+        <button
+          type="button"
+          data-dropdown-toggle
+          aria-expanded="false"
+          class="flex items-center gap-3 rounded-xl border border-transparent p-1.5 pr-2.5 transition-colors hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        >
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 text-xs font-bold text-white shadow-sm">
+            {{ request.user.username|slice:":2"|upper }}
+          </div>
+          <div class="hidden text-left sm:block">
+            <p class="text-xs font-semibold leading-tight text-slate-900">
+              {{ request.user.username }}
+            </p>
+            <p class="mt-0.5 text-[11px] font-medium leading-tight text-slate-500">
+              {{ request.user.role|title }}
+            </p>
+          </div>
+          <i class="fa-solid fa-chevron-down hidden sm:inline-block text-[10px] text-slate-400"></i>
+        </button>
+
+        <div
+          data-dropdown-menu
+          class="hidden absolute right-0 mt-2 w-60 origin-top-right rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl z-50"
+        >
+          <div class="border-b border-slate-100 px-4 py-2.5">
+            <p class="text-xs font-semibold text-slate-900">
+              {{ request.user.username }}
+            </p>
+            <p class="truncate text-xs text-slate-500">
+              {{ request.user.email }}
+            </p>
+          </div>
+
+          <div class="py-1">
+            <a
+              href="{% url 'admin_panel:user_detail' request.user.id %}"
+              class="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-indigo-600"
+            >
+              <i class="fa-regular fa-user w-4 text-center text-slate-400"></i>
+              <span>My Profile</span>
+            </a>
+            <a
+              href="{% url 'admin_panel:complaint_list' %}{# Placeholder route - map in urls.py #}"
+              class="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-indigo-600"
+            >
+              <i class="fa-solid fa-clipboard-check w-4 text-center text-slate-400"></i>
+              <span>Assigned Tickets</span>
+            </a>
+            <a
+              href="#settings"
+              class="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-50 hover:text-indigo-600"
+            >
+              <i class="fa-solid fa-sliders w-4 text-center text-slate-400"></i>
+              <span>Preferences</span>
+            </a>
+          </div>
+
+          <div class="border-t border-slate-100 pt-1">
+            <form method="post" action="{% url 'admin_panel:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50">
+                <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center"></i>
+                <span>Sign Out</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

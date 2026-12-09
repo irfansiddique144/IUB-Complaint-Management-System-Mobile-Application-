@@ -1,0 +1,176 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <a href="{% url 'admin_panel:user_list' %}{# Placeholder route #}" class="hover:text-indigo-600">Users</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Create User</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Create New User</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Provision an administrator, support staff member, or student account.
+      </p>
+    </div>
+    <a
+      href="{% url 'admin_panel:user_list' %}{# Placeholder route #}"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+    >
+      <i class="fa-solid fa-arrow-left text-xs"></i>
+      <span>Back to Users</span>
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <div class="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
+      <h2 class="text-base font-semibold text-slate-900">Account Information</h2>
+      <p class="text-xs text-slate-500">All fields marked with an asterisk (*) are required.</p>
+    </div>
+
+    <form method="post" action="" class="p-6 space-y-6">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <!-- Username -->
+        <div>
+          <label for="id_username" class="form-label">
+            Username <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="id_username"
+            name="username"
+            value="{{ form.username.value|default:'' }}"
+            placeholder="e.g., sarah.jenkins"
+            required
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="id_email" class="form-label">
+            Email Address <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="email"
+            id="id_email"
+            name="email"
+            value="{{ form.email.value|default:'' }}"
+            placeholder="e.g., sarah.jenkins@university.edu"
+            required
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Password (Create Page Only) -->
+        <div>
+          <label for="id_password" class="form-label">
+            Password <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="password"
+            id="id_password"
+            name="password"
+            placeholder="Minimum 8 characters"
+            required
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Role -->
+        <div>
+          <label for="id_role" class="form-label">
+            Role <span class="text-rose-500">*</span>
+          </label>
+          <select id="id_role" name="role" class="form-select-control" required>
+            <option value="">Select user role</option>
+            <option value="admin" {% if form.role.value == 'admin' %}selected{% endif %}>Admin</option>
+            <option value="user" {% if form.role.value == 'user' %}selected{% endif %}>User</option>
+          </select>
+        </div>
+
+        <!-- Department -->
+        <div>
+          <label for="id_department" class="form-label">Department</label>
+          <select id="id_department" name="department" class="form-select-control">
+            <option value="">Select department</option>
+            {% for dept in departments %}
+              <option value="{{ dept.id }}" {% if form.department.value == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+            {% empty %}
+              <option value="" disabled>No active departments available</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Campus -->
+        <div>
+          <label for="id_campus" class="form-label">Campus</label>
+          <input
+            type="text"
+            id="id_campus"
+            name="campus"
+            value="{{ form.campus.value|default:'' }}"
+            placeholder="e.g., Main Campus, North Annex"
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Phone Number -->
+        <div>
+          <label for="id_phone_number" class="form-label">Phone Number</label>
+          <input
+            type="tel"
+            id="id_phone_number"
+            name="phone_number"
+            value="{{ form.phone_number.value|default:'' }}"
+            placeholder="+1 (555) 000-0000"
+            class="form-input-control"
+          />
+        </div>
+
+        <!-- Email Verified -->
+        <div class="flex items-center pt-6">
+          <label for="id_email_verified" class="inline-flex cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              id="id_email_verified"
+              name="email_verified"
+              {% if form.email_verified.value %}checked{% endif %}
+              class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>
+              <span class="block text-sm font-medium text-slate-900">Email Verified</span>
+              <span class="block text-xs text-slate-500">Mark account email as verified immediately upon creation.</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
+        <a
+          href="{% url 'admin_panel:user_list' %}{# Placeholder route #}"
+          class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </a>
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+        >
+          <i class="fa-solid fa-check"></i>
+          <span>Create User</span>
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
