@@ -26,8 +26,14 @@ SECRET_KEY = config('SECRET_KEY',default='django-insecure-local-development-key-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool) and not config('RENDER', default=False, cast=bool)
 
-ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS',default='127.0.0.1,localhost').split(',')
-                 if host.strip()]  # Read allowed hosts from .env file and split by comma
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config('ALLOWED_HOSTS', default='127.0.0.1,localhost').split(',')
+    if host.strip()
+]
+render_hostname = config('RENDER_EXTERNAL_HOSTNAME', default='').strip()
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
 
 
 # Application definition
