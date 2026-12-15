@@ -47,6 +47,8 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'core.User'  # Use the custom User model
+LOGIN_URL = 'admin_panel:login'
+LOGIN_REDIRECT_URL = 'admin_panel:dashboard'
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this line for CORS headers
@@ -151,6 +153,8 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'  # For production static files
 STATICFILES_DIRS = [BASE_DIR / 'static']  # For development static files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email
