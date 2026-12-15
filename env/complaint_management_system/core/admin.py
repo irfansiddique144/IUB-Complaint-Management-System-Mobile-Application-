@@ -47,6 +47,9 @@ class ComplaintAdmin(admin.ModelAdmin):
     readonly_fields = ("complaint_no", "created_at", "updated_at", "resolved_at")
     inlines = [ComplaintResponseInline, ComplaintStatusHistoryInline]
 
+    def has_add_permission(self, request):
+        return False
+
     def save_model(self, request, obj, form, change):
         if change:
             old_obj = Complaint.objects.get(pk=obj.pk)

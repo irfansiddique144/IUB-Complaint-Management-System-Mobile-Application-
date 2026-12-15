@@ -1,0 +1,129 @@
+{% if messages %}
+  <div class="space-y-3" aria-live="polite">
+    {% for message in messages %}
+      {% if message.tags == 'success' %}
+        <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-800 shadow-sm" role="alert">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-check mt-0.5 text-base text-emerald-600"></i>
+            <div>
+              <p class="font-semibold">Success</p>
+              <p class="text-emerald-700">{{ message }}</p>
+            </div>
+          </div>
+          <button type="button" data-alert-close class="rounded-lg p-1 text-emerald-600 hover:bg-emerald-100" aria-label="Dismiss alert">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      {% elif message.tags == 'error' %}
+        <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800 shadow-sm" role="alert">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-xmark mt-0.5 text-base text-rose-600"></i>
+            <div>
+              <p class="font-semibold">Error</p>
+              <p class="text-rose-700">{{ message }}</p>
+            </div>
+          </div>
+          <button type="button" data-alert-close class="rounded-lg p-1 text-rose-600 hover:bg-rose-100" aria-label="Dismiss alert">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      {% elif message.tags == 'warning' %}
+        <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 shadow-sm" role="alert">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 text-base text-amber-600"></i>
+            <div>
+              <p class="font-semibold">Warning</p>
+              <p class="text-amber-800">{{ message }}</p>
+            </div>
+          </div>
+          <button type="button" data-alert-close class="rounded-lg p-1 text-amber-700 hover:bg-amber-100" aria-label="Dismiss alert">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      {% else %}
+        <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3.5 text-sm text-sky-900 shadow-sm" role="alert">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-info mt-0.5 text-base text-sky-600"></i>
+            <div>
+              <p class="font-semibold">Information</p>
+              <p class="text-sky-800">{{ message }}</p>
+            </div>
+          </div>
+          <button type="button" data-alert-close class="rounded-lg p-1 text-sky-700 hover:bg-sky-100" aria-label="Dismiss alert">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  {# Demo Alert Showcase for Static Template Preview (remove or toggle via backend context) #}
+  {% if show_demo_alerts %}
+    <div class="space-y-3" aria-live="polite">
+      <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-800 shadow-sm" role="alert">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-check mt-0.5 text-base text-emerald-600"></i>
+          <div>
+            <p class="font-semibold">Complaint Status Updated</p>
+            <p class="text-emerald-700">Ticket <strong>CMP-2026-0142</strong> has been assigned to IT Infrastructure &amp; marked In Progress.</p>
+          </div>
+        </div>
+        <button type="button" data-alert-close class="rounded-lg p-1 text-emerald-600 hover:bg-emerald-100" aria-label="Dismiss alert">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800 shadow-sm" role="alert">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-xmark mt-0.5 text-base text-rose-600"></i>
+          <div>
+            <p class="font-semibold">Attachment Validation Notice</p>
+            <p class="text-rose-700">Uploaded file exceeds the 10 MB limit. Please compress the document before retrying.</p>
+          </div>
+        </div>
+        <button type="button" data-alert-close class="rounded-lg p-1 text-rose-600 hover:bg-rose-100" aria-label="Dismiss alert">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 shadow-sm" role="alert">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-triangle-exclamation mt-0.5 text-base text-amber-600"></i>
+          <div>
+            <p class="font-semibold">SLA Escalation Warning</p>
+            <p class="text-amber-800">3 urgent complaints in Facilities &amp; Maintenance are approaching the 24-hour response threshold.</p>
+          </div>
+        </div>
+        <button type="button" data-alert-close class="rounded-lg p-1 text-amber-700 hover:bg-amber-100" aria-label="Dismiss alert">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3.5 text-sm text-sky-900 shadow-sm" role="alert">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-circle-info mt-0.5 text-base text-sky-600"></i>
+          <div>
+            <p class="font-semibold">Scheduled Maintenance Window</p>
+            <p class="text-sky-800">Campus portal synchronization runs Sunday at 02:00 AM UTC with zero expected ticket loss.</p>
+          </div>
+        </div>
+        <button type="button" data-alert-close class="rounded-lg p-1 text-sky-700 hover:bg-sky-100" aria-label="Dismiss alert">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert-dismissible flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-sm text-sky-900 shadow-sm" role="alert">
+      <div class="flex items-start gap-3">
+        <i class="fa-solid fa-circle-info mt-0.5 text-base text-sky-600"></i>
+        <p class="text-sky-800">
+          <strong class="font-semibold text-sky-950">System Notice:</strong>
+          3 urgent complaints require supervisor triage across Main Campus and North Engineering Annex.
+        </p>
+      </div>
+      <button type="button" data-alert-close class="rounded-lg p-1 text-sky-700 hover:bg-sky-100" aria-label="Dismiss alert">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  {% endif %}
+{% endif %}

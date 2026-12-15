@@ -172,6 +172,12 @@ class ComplaintView(APIView):
         return Response(complaints, status=status.HTTP_200_OK)
 
     def post(self, request):
+        if is_admin(request.user):
+            return Response(
+                {'error': 'Administrators cannot submit new complaints.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         # DRF's request.data seamlessly handles BOTH standard JSON and Multi-part Form Data (Files)
         title = request.data.get('title')
         description = request.data.get('description')

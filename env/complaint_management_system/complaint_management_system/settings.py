@@ -34,6 +34,7 @@ ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS',default='127.0.
 
 INSTALLED_APPS = [
     'core',
+    'admincontrol.apps.AdmincontrolConfig',
     'rest_framework',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -67,7 +68,7 @@ ROOT_URLCONF = 'complaint_management_system.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -92,11 +93,7 @@ DATABASES = {
     }
 }
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=config('DATABASE_URL', default='sqlite:///db.sqlite3'),
-    )
-}
+
 
 
 # Password validation

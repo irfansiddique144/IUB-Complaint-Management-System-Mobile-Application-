@@ -1,0 +1,286 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Complaint Management{% endblock %}
+
+{% block content %}
+  <!-- Page Header & Breadcrumb -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <nav class="mb-1 flex items-center gap-2 text-xs text-slate-500" aria-label="Breadcrumb">
+        <a href="{% url 'admin_panel:dashboard' %}{# Placeholder route #}" class="hover:text-indigo-600">Dashboard</a>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        <span class="font-medium text-slate-700">Complaints</span>
+      </nav>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Complaint Management</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Track, triage, assign, and resolve complaints submitted across all university campuses.
+      </p>
+    </div>
+  </div>
+
+  <!-- Search & Multi-Filter Bar -->
+  <section class="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
+    <form method="get" action="" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <label for="complaint-search" class="sr-only">Search complaints</label>
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+          </span>
+          <input
+            id="complaint-search"
+            type="search"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="Search complaint #, title, or user..."
+            class="form-input-control pl-10"
+          />
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="status-filter" class="sr-only">Status</label>
+        <select id="status-filter" name="status" class="form-select-control">
+          <option value="">All Statuses</option>
+          <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+          <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>Resolved</option>
+          <option value="rejected" {% if request.GET.status == 'rejected' %}selected{% endif %}>Rejected</option>
+        </select>
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="priority-filter" class="sr-only">Priority</label>
+        <select id="priority-filter" name="priority" class="form-select-control">
+          <option value="">All Priorities</option>
+          <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>Low</option>
+          <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>Medium</option>
+          <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>High</option>
+          <option value="urgent" {% if request.GET.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+        </select>
+      </div>
+
+      <div class="lg:col-span-2">
+        <label for="category-filter" class="sr-only">Category</label>
+        <select id="category-filter" name="category" class="form-select-control">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% empty %}
+            <option value="it">IT &amp; Network</option>
+            <option value="utilities">Electrical &amp; Utilities</option>
+            <option value="housing">Hostel &amp; Housing</option>
+            <option value="finance">Finance &amp; Billing</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="lg:col-span-2 flex gap-2">
+        <select id="dept-filter" name="department" class="form-select-control flex-1" aria-label="Department">
+          <option value="">All Depts</option>
+          {% for dept in departments %}
+            <option value="{{ dept.id }}">{{ dept.name }}</option>
+          {% empty %}
+            <option value="it">IT Services</option>
+            <option value="facilities">Facilities</option>
+            <option value="housing">Housing</option>
+            <option value="finance">Finance</option>
+          {% endfor %}
+        </select>
+        <button
+          type="submit"
+          class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          title="Apply Filters"
+        >
+          <i class="fa-solid fa-filter"></i>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Complaints Table -->
+  <section class="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="admin-table min-w-full divide-y divide-slate-200 text-left text-sm">
+        <thead class="bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <tr>
+            <th scope="col" class="px-4 py-3.5">Complaint #</th>
+            <th scope="col" class="px-4 py-3.5">Title</th>
+            <th scope="col" class="px-4 py-3.5">Submitted By</th>
+            <th scope="col" class="px-4 py-3.5">Category</th>
+            <th scope="col" class="px-4 py-3.5">Department</th>
+            <th scope="col" class="px-4 py-3.5">Assigned To</th>
+            <th scope="col" class="px-4 py-3.5">Priority</th>
+            <th scope="col" class="px-4 py-3.5">Status</th>
+            <th scope="col" class="px-4 py-3.5">Created Date</th>
+            <th scope="col" class="px-4 py-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          {% if complaints is not None %}
+            {% for complaint in complaints %}
+              <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">
+                  {{ complaint.complaint_no }}
+                </td>
+                <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">
+                  {{ complaint.title }}
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ complaint.user.username }}</td>
+                <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ complaint.category.name }}</td>
+                <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ complaint.department.name }}</td>
+                <td class="whitespace-nowrap px-4 py-4 text-slate-600">{{ complaint.assigned_to.username|default:"Unassigned" }}</td>
+                <td class="whitespace-nowrap px-4 py-4">
+                  {% if complaint.priority == 'urgent' %}
+                    <span class="badge-urgent">Urgent</span>
+                  {% elif complaint.priority == 'high' %}
+                    <span class="badge-high">High</span>
+                  {% elif complaint.priority == 'medium' %}
+                    <span class="badge-medium">Medium</span>
+                  {% else %}
+                    <span class="badge-low">Low</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap px-4 py-4">
+                  {% if complaint.status == 'resolved' %}
+                    <span class="badge-resolved">Resolved</span>
+                  {% elif complaint.status == 'in_progress' %}
+                    <span class="badge-in-progress">In Progress</span>
+                  {% elif complaint.status == 'rejected' %}
+                    <span class="badge-rejected">Rejected</span>
+                  {% else %}
+                    <span class="badge-pending">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">
+                  {{ complaint.created_at|date:"M d, Y" }}
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <a href="{% url 'admin_panel:complaint_detail' complaint.id %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                    <a href="{% url 'admin_panel:complaint_edit' complaint.id %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                    <button type="button" data-delete-trigger data-delete-name="{{ complaint.complaint_no }}" data-delete-url="{% url 'admin_panel:complaint_delete' complaint.id %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="10" class="px-5 py-12 text-center text-sm text-slate-500">
+                  No complaints matched your search or filter criteria.
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <!-- Realistic Dummy Data for Static UI Preview -->
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">CMP-2026-0148</td>
+              <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">Power outage in Science Block B Chemistry Lab</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">dr.arthur.pendleton</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Electrical &amp; Utilities</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Facilities</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-500 italic">Unassigned</td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-urgent">Urgent</span></td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-pending">Pending</span></td>
+              <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">Dec 09, 2026</td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <a href="{% url 'admin_panel:complaint_detail' 1 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a href="{% url 'admin_panel:complaint_edit' 1 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                  <button type="button" data-delete-trigger data-delete-name="CMP-2026-0148" data-delete-url="#delete-cmp-1" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">CMP-2026-0147</td>
+              <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">Eduroam Wi-Fi dropping on Library 3rd Floor</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">maya.lin.2027</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">IT &amp; Network</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">IT Services</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">elena.vance</td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-high">High</span></td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-in-progress">In Progress</span></td>
+              <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">Dec 08, 2026</td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <a href="{% url 'admin_panel:complaint_detail' 2 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a href="{% url 'admin_panel:complaint_edit' 2 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                  <button type="button" data-delete-trigger data-delete-name="CMP-2026-0147" data-delete-url="#delete-cmp-2" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">CMP-2026-0146</td>
+              <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">HVAC heating failure in Oakwood Dormitory Wing C</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">lucas.meyer</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Hostel &amp; Housing</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Housing</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">marcus.reid</td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-high">High</span></td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-in-progress">In Progress</span></td>
+              <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">Dec 08, 2026</td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <a href="{% url 'admin_panel:complaint_detail' 3 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a href="{% url 'admin_panel:complaint_edit' 3 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                  <button type="button" data-delete-trigger data-delete-name="CMP-2026-0146" data-delete-url="#delete-cmp-3" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">CMP-2026-0145</td>
+              <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">Transcript fee discrepancy on Student Bursar Portal</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">amara.osei</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Finance &amp; Billing</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">Finance &amp; Bursar</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">elena.vance</td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-medium">Medium</span></td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-resolved">Resolved</span></td>
+              <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">Dec 07, 2026</td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <a href="{% url 'admin_panel:complaint_detail' 4 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a href="{% url 'admin_panel:complaint_edit' 4 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                  <button type="button" data-delete-trigger data-delete-name="CMP-2026-0145" data-delete-url="#delete-cmp-4" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="whitespace-nowrap px-4 py-4 font-mono text-xs font-semibold text-indigo-600">CMP-2026-0144</td>
+              <td class="px-4 py-4 font-medium text-slate-900 max-w-[220px] truncate">Broken projector HDMI port in Auditorium Hall 102</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">prof.nadia.kapoor</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">IT &amp; Network</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">IT Services</td>
+              <td class="whitespace-nowrap px-4 py-4 text-slate-600">marcus.reid</td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-low">Low</span></td>
+              <td class="whitespace-nowrap px-4 py-4"><span class="badge-rejected">Rejected</span></td>
+              <td class="whitespace-nowrap px-4 py-4 text-xs text-slate-500">Dec 06, 2026</td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <a href="{% url 'admin_panel:complaint_detail' 5 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-indigo-50 hover:text-indigo-600" title="View"><i class="fa-regular fa-eye"></i></a>
+                  <a href="{% url 'admin_panel:complaint_edit' 5 %}{# Placeholder route #}" class="action-icon-btn text-slate-500 hover:bg-amber-50 hover:text-amber-600" title="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                  <button type="button" data-delete-trigger data-delete-name="CMP-2026-0144" data-delete-url="#delete-cmp-5" class="action-icon-btn text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 px-5 py-3.5 sm:flex-row">
+      <p class="text-xs text-slate-500">
+        Showing <span class="font-semibold text-slate-700">1</span> to <span class="font-semibold text-slate-700">5</span> of <span class="font-semibold text-slate-700">428</span> complaints
+      </p>
+      <nav class="inline-flex items-center gap-1" aria-label="Pagination">
+        <a href="?page=1" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50">Previous</a>
+        <a href="?page=1" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">1</a>
+        <a href="?page=2" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">2</a>
+        <a href="?page=3" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">3</a>
+        <span class="px-1.5 text-xs text-slate-400">...</span>
+        <a href="?page=2" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Next</a>
+      </nav>
+    </div>
+  </section>
+{% endblock %}
