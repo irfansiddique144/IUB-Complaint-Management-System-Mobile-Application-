@@ -34,7 +34,7 @@ ALLOWED_HOSTS = [host.strip() for host in config('ALLOWED_HOSTS',default='127.0.
 
 INSTALLED_APPS = [
     'core',
-    'admincontrol.apps.AdmincontrolConfig',
+    'admincontrol',
     'rest_framework',
     'django.contrib.admin',
     'django.contrib.auth',

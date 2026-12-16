@@ -21,8 +21,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('admin-panel/', include(('admincontrol.urls', 'admin_panel'), namespace='admin_panel')),
     path('api/', include('core.urls')),  # Include the core app's URLs
+    path('admin_panel/', include('admincontrol.urls')),  # Include the admincontrol app's URLs
 ]
 
 if settings.DEBUG:
