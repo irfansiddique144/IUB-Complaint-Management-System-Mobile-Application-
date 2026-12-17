@@ -87,6 +87,10 @@ class AdminControlViewsTests(TestCase):
                     self.assertContains(response, self.complaint.complaint_no)
                     self.assertContains(response, 'IUB CMS')
                     self.assertNotContains(response, 'UniResolve CMS')
+                    self.assertContains(response, 'src="/static/js/admin.js"')
+                    self.assertContains(response, 'chart.umd.min.js')
+                    self.assertContains(response, 'complaintsOverviewChart')
+                    self.assertContains(response, 'complaintsStatusChart')
                     self.assertNotContains(response, 'Log Complaint')
                 if route_name == 'complaint_list':
                     self.assertNotContains(response, 'Create Complaint')
