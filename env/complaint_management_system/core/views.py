@@ -1,10 +1,19 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Q
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
-from .models import Complaint, Complaint_category, Department, ComplaintResponse, ComplaintStatusHistory
+from .models import (
+    Complaint,
+    Complaint_category,
+    Department,
+    ComplaintResponse,
+    ComplaintStatusHistory,
+    Notification,
+)
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 
@@ -193,15 +202,23 @@ class ComplaintView(APIView):
             category = Complaint_category.objects.get(pk=category_id)
             department = Department.objects.get(pk=department_id) if department_id else None
             
-            complaint = Complaint.objects.create(
-                user=request.user,  # Securely use the authenticated user instead of a passed user_id
-                category=category,
-                department=department,
-                title=title,
-                description=description,
-                priority=priority,
-                attachment=attachment
-            )
+            with transaction.atomic():
+                complaint = Complaint.objects.create(
+                    user=request.user,
+                    category=category,
+                    department=department,
+                    title=title,
+                    description=description,
+                    priority=priority,
+                    attachment=attachment
+                )
+                administrators = User.objects.filter(
+                    Q(role="admin") | Q(is_staff=True) | Q(is_superuser=True)
+                ).distinct()
+                Notification.objects.bulk_create(
+                    Notification(recipient=administrator, complaint=complaint)
+                    for administrator in administrators
+                )
             return Response({
                 'id': complaint.id,
                 'complaint_no': complaint.complaint_no,

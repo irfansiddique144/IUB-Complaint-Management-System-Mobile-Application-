@@ -6,6 +6,9 @@ app_name = 'admin_panel'
 
 urlpatterns = [
     path('', views.dashboard, name='dashboard'),
+    path('notifications/feed/', views.notifications_feed, name='notifications_feed'),
+    path('notifications/<int:pk>/', views.notification_open, name='notification_open'),
+    path('notifications/read-all/', views.notifications_mark_all_read, name='notifications_mark_all_read'),
     path('complaints/', views.complaint_list, name='complaint_list'),
     path('complaints/<int:pk>/', views.complaint_detail, name='complaint_detail'),
     path('complaints/<int:pk>/edit/', views.complaint_edit, name='complaint_edit'),

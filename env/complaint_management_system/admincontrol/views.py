@@ -5,7 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import ProtectedError, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.timesince import timesince
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import (
@@ -14,6 +17,7 @@ from core.models import (
     ComplaintStatusHistory,
     Complaint_category,
     Department,
+    Notification,
     User,
 )
 from .forms import (
@@ -74,6 +78,54 @@ def _related_form_data():
         'complaints': Complaint.objects.select_related('user', 'category').order_by('-created_at'),
         'responders': User.objects.filter(Q(is_staff=True) | Q(role='admin')).distinct().order_by('username'),
     }
+
+
+@admin_required
+def notifications_feed(request):
+    notifications = list(
+        Notification.objects.filter(recipient=request.user)
+        .select_related("complaint", "complaint__user")
+        .order_by("-created_at")[:5]
+    )
+    unread_count = Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).count()
+    return JsonResponse({
+        "unread_count": unread_count,
+        "notifications": [
+            {
+                "url": reverse("admin_panel:notification_open", args=(notification.pk,)),
+                "message": (
+                    f"{notification.complaint.user.username} submitted "
+                    f"{notification.complaint.complaint_no}: "
+                    f"{notification.complaint.title}"
+                ),
+                "time_ago": f"{timesince(notification.created_at)} ago",
+                "is_read": notification.is_read,
+            }
+            for notification in notifications
+        ],
+    })
+
+
+@admin_required
+def notification_open(request, pk):
+    notification = get_object_or_404(
+        Notification, pk=pk, recipient=request.user
+    )
+    if not notification.is_read:
+        notification.is_read = True
+        notification.save(update_fields=["is_read"])
+    return redirect("admin_panel:complaint_detail", pk=notification.complaint_id)
+
+
+@admin_required
+@require_POST
+def notifications_mark_all_read(request):
+    Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).update(is_read=True)
+    return redirect("admin_panel:dashboard")
 
 
 @admin_required

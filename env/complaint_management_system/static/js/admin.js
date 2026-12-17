@@ -1,5 +1,5 @@
 /**
- * UniResolve CMS - Admin Panel Frontend Interactions
+ * IUB CMS - Admin Panel Frontend Interactions
  * Handles sidebar toggles, mobile drawer, dropdowns, modals, alerts, and Chart.js setup.
  */
 
@@ -10,6 +10,7 @@
     initSidebar();
     initNavGroups();
     initDropdowns();
+    initNotificationsFeed();
     initDeleteModal();
     initAlerts();
     initSearchShortcut();
@@ -117,6 +118,86 @@
         if (menu) menu.classList.add('hidden');
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
       });
+    }
+
+    /**
+     * Refresh the admin notification badge and recent complaint alerts.
+     */
+    function initNotificationsFeed() {
+      var feed = document.querySelector('[data-notifications-feed]');
+      if (!feed || !window.fetch) return;
+
+      var list = feed.querySelector('[data-notification-list]');
+      var countBadge = feed.querySelector('[data-notification-count]');
+      var summary = feed.querySelector('[data-notification-summary]');
+      var markAllButton = feed.querySelector('[data-mark-all-notifications-read]');
+      if (!list || !countBadge || !summary) return;
+
+      function renderNotifications(data) {
+        var unreadCount = data.unread_count || 0;
+        countBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        countBadge.classList.toggle('hidden', unreadCount === 0);
+        countBadge.classList.toggle('flex', unreadCount > 0);
+        summary.textContent = unreadCount + ' unread notification' + (unreadCount === 1 ? '' : 's');
+        if (markAllButton) markAllButton.disabled = unreadCount === 0;
+
+        list.replaceChildren();
+        if (!data.notifications.length) {
+          var emptyMessage = document.createElement('p');
+          emptyMessage.className = 'px-4 py-6 text-center text-xs text-slate-500';
+          emptyMessage.textContent = 'No notifications yet.';
+          list.appendChild(emptyMessage);
+          return;
+        }
+
+        data.notifications.forEach(function (notification) {
+          var link = document.createElement('a');
+          link.href = notification.url;
+          link.className = 'flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50';
+          if (!notification.is_read) link.classList.add('bg-indigo-50/50');
+
+          var icon = document.createElement('span');
+          icon.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600';
+          var bell = document.createElement('i');
+          bell.className = 'fa-regular fa-bell text-xs';
+          icon.appendChild(bell);
+
+          var content = document.createElement('div');
+          content.className = 'min-w-0 flex-1';
+          var title = document.createElement('p');
+          title.className = 'text-xs font-semibold text-slate-900';
+          title.textContent = 'New Complaint Submitted';
+          var message = document.createElement('p');
+          message.className = 'mt-0.5 truncate text-xs text-slate-600';
+          message.textContent = notification.message;
+          var time = document.createElement('p');
+          time.className = 'mt-1 text-[11px] text-slate-400';
+          time.textContent = notification.time_ago;
+          content.appendChild(title);
+          content.appendChild(message);
+          content.appendChild(time);
+          link.appendChild(icon);
+          link.appendChild(content);
+          list.appendChild(link);
+        });
+      }
+
+      function refreshNotifications() {
+        window.fetch(feed.getAttribute('data-feed-url'), {
+          credentials: 'same-origin',
+          headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Notification refresh failed with status ' + response.status);
+            return response.json();
+          })
+          .then(renderNotifications)
+          .catch(function (error) {
+            console.error('Unable to refresh admin notifications.', error);
+          });
+      }
+
+      window.setInterval(refreshNotifications, 15000);
     }
 
     dropdowns.forEach(function (dropdown) {
