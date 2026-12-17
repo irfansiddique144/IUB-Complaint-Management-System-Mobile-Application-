@@ -1,11 +1,17 @@
 from functools import wraps
+from datetime import date, datetime, time
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import ProtectedError, Q
+from django.db.models import Count, ProtectedError, Q
+from django.db.models.functions import TruncMonth
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.timesince import timesince
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import (
@@ -14,6 +20,7 @@ from core.models import (
     ComplaintStatusHistory,
     Complaint_category,
     Department,
+    Notification,
     User,
 )
 from .forms import (
@@ -76,14 +83,85 @@ def _related_form_data():
     }
 
 
+def _dashboard_chart_data():
+    current_month = timezone.localdate().replace(day=1)
+    current_month_index = current_month.year * 12 + current_month.month - 1
+    month_starts = [
+        date(month_index // 12, month_index % 12 + 1, 1)
+        for month_index in range(current_month_index - 6, current_month_index + 1)
+    ]
+    next_month_index = current_month_index + 1
+    month_after_current = date(next_month_index // 12, next_month_index % 12 + 1, 1)
+    current_timezone = timezone.get_current_timezone()
+    start_at = timezone.make_aware(datetime.combine(month_starts[0], time.min), current_timezone)
+    end_at = timezone.make_aware(datetime.combine(month_after_current, time.min), current_timezone)
+
+    def monthly_counts(field):
+        rows = (
+            Complaint.objects.filter(**{f'{field}__gte': start_at, f'{field}__lt': end_at})
+            .annotate(month=TruncMonth(field, tzinfo=current_timezone))
+            .values('month')
+            .annotate(total=Count('pk'))
+        )
+        return {
+            (row['month'].year, row['month'].month): row['total']
+            for row in rows
+        }
+
+    submitted_by_month = monthly_counts('created_at')
+    resolved_by_month = monthly_counts('resolved_at')
+    status_totals = dict(
+        Complaint.objects.values('status')
+        .annotate(total=Count('pk'))
+        .values_list('status', 'total')
+    )
+    status_counts = {
+        status_value: status_totals.get(status_value, 0)
+        for status_value, _ in Complaint.STATUS_CHOICES
+    }
+
+    category_totals = list(
+        Complaint_category.objects.annotate(total=Count('complaints'))
+        .filter(total__gt=0)
+        .order_by('-total', 'name')[:6]
+    )
+    category_labels = [category.name for category in category_totals] or ['No complaints']
+    category_values = [category.total for category in category_totals] or [0]
+    if month_starts[0].year == month_starts[-1].year:
+        chart_period = f'{month_starts[0]:%b} – {month_starts[-1]:%b %Y}'
+    else:
+        chart_period = f'{month_starts[0]:%b %Y} – {month_starts[-1]:%b %Y}'
+
+    chart_data = {
+        'monthly_labels': [month.strftime('%b') for month in month_starts],
+        'submitted_values': [
+            submitted_by_month.get((month.year, month.month), 0)
+            for month in month_starts
+        ],
+        'resolved_values': [
+            resolved_by_month.get((month.year, month.month), 0)
+            for month in month_starts
+        ],
+        'status_labels': [label for _, label in Complaint.STATUS_CHOICES],
+        'status_values': [
+            status_counts[status_value]
+            for status_value, _ in Complaint.STATUS_CHOICES
+        ],
+        'category_labels': category_labels,
+        'category_values': category_values,
+    }
+    return status_counts, chart_data, chart_period
+
+
 @admin_required
 def dashboard(request):
+    status_counts, chart_data, chart_period = _dashboard_chart_data()
     stats = {
         'total_users': User.objects.count(),
         'total_complaints': Complaint.objects.count(),
-        'pending_complaints': Complaint.objects.filter(status='pending').count(),
-        'in_progress_complaints': Complaint.objects.filter(status='in_progress').count(),
-        'resolved_complaints': Complaint.objects.filter(status='resolved').count(),
+        'pending_complaints': status_counts['pending'],
+        'in_progress_complaints': status_counts['in_progress'],
+        'resolved_complaints': status_counts['resolved'],
         'total_departments': Department.objects.count(),
     }
     complaints = Complaint.objects.select_related(
@@ -92,9 +170,63 @@ def dashboard(request):
     return _render(
         request,
         'admin_panel/dashboard/index.html',
-        {'stats': stats, 'recent_complaints': complaints},
+        {
+            'stats': stats,
+            'recent_complaints': complaints,
+            'status_counts': status_counts,
+            'chart_data': chart_data,
+            'chart_period': chart_period,
+        },
         active_nav='dashboard',
     )
+
+
+@admin_required
+def notifications_feed(request):
+    notifications = list(
+        Notification.objects.filter(recipient=request.user)
+        .select_related('complaint', 'complaint__user')
+        .order_by('-created_at')[:5]
+    )
+    unread_count = Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).count()
+    return JsonResponse({
+        'unread_count': unread_count,
+        'notifications': [
+            {
+                'url': reverse('admin_panel:notification_open', args=(notification.pk,)),
+                'message': (
+                    f'{notification.complaint.user.username} submitted '
+                    f'{notification.complaint.complaint_no}: '
+                    f'{notification.complaint.title}'
+                ),
+                'time_ago': f'{timesince(notification.created_at)} ago',
+                'is_read': notification.is_read,
+            }
+            for notification in notifications
+        ],
+    })
+
+
+@admin_required
+def notification_open(request, pk):
+    notification = get_object_or_404(
+        Notification, pk=pk, recipient=request.user
+    )
+    if not notification.is_read:
+        notification.is_read = True
+        notification.save(update_fields=['is_read'])
+    return redirect('admin_panel:complaint_detail', pk=notification.complaint_id)
+
+
+@admin_required
+@require_POST
+def notifications_mark_all_read(request):
+    Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).update(is_read=True)
+    return redirect('admin_panel:dashboard')
 
 
 @admin_required

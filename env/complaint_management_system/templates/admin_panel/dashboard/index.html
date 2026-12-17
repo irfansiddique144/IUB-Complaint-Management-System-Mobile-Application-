@@ -149,7 +149,7 @@
         </div>
         <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
           <i class="fa-regular fa-calendar-days text-indigo-500"></i>
-          Jun – Dec 2026
+          {{ chart_period }}
         </span>
       </div>
       <div class="chart-container-lg">
@@ -169,19 +169,19 @@
       <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 text-xs">
         <div class="flex items-center justify-between rounded-lg bg-amber-50/70 px-2.5 py-1.5">
           <span class="font-medium text-amber-800">Pending</span>
-          <span class="font-bold text-amber-900">47</span>
+          <span class="font-bold text-amber-900">{{ status_counts.pending }}</span>
         </div>
         <div class="flex items-center justify-between rounded-lg bg-indigo-50/70 px-2.5 py-1.5">
           <span class="font-medium text-indigo-800">In Progress</span>
-          <span class="font-bold text-indigo-900">92</span>
+          <span class="font-bold text-indigo-900">{{ status_counts.in_progress }}</span>
         </div>
         <div class="flex items-center justify-between rounded-lg bg-emerald-50/70 px-2.5 py-1.5">
           <span class="font-medium text-emerald-800">Resolved</span>
-          <span class="font-bold text-emerald-900">271</span>
+          <span class="font-bold text-emerald-900">{{ status_counts.resolved }}</span>
         </div>
         <div class="flex items-center justify-between rounded-lg bg-rose-50/70 px-2.5 py-1.5">
           <span class="font-medium text-rose-800">Rejected</span>
-          <span class="font-bold text-rose-900">18</span>
+          <span class="font-bold text-rose-900">{{ status_counts.rejected }}</span>
         </div>
       </div>
     </div>
@@ -388,6 +388,7 @@
 {% endblock %}
 
 {% block extra_js %}
+  {{ chart_data|json_script:"dashboard-chart-data" }}
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 {% endblock %}

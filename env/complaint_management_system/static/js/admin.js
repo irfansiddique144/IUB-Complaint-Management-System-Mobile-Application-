@@ -1,5 +1,5 @@
 /**
- * UniResolve CMS - Admin Panel Frontend Interactions
+ * IUB CMS - Admin Panel Frontend Interactions
  * Handles sidebar toggles, mobile drawer, dropdowns, modals, alerts, and Chart.js setup.
  */
 
@@ -10,6 +10,7 @@
     initSidebar();
     initNavGroups();
     initDropdowns();
+    initNotificationsFeed();
     initDeleteModal();
     initAlerts();
     initSearchShortcut();
@@ -117,6 +118,86 @@
         if (menu) menu.classList.add('hidden');
         if (toggle) toggle.setAttribute('aria-expanded', 'false');
       });
+    }
+
+    /**
+     * Refresh the notification badge and recent complaint alerts.
+     */
+    function initNotificationsFeed() {
+      var feed = document.querySelector('[data-notifications-feed]');
+      if (!feed || !window.fetch) return;
+
+      var list = feed.querySelector('[data-notification-list]');
+      var countBadge = feed.querySelector('[data-notification-count]');
+      var summary = feed.querySelector('[data-notification-summary]');
+      var markAllButton = feed.querySelector('[data-mark-all-notifications-read]');
+      if (!list || !countBadge || !summary) return;
+
+      function renderNotifications(data) {
+        var unreadCount = data.unread_count || 0;
+        countBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        countBadge.classList.toggle('hidden', unreadCount === 0);
+        countBadge.classList.toggle('flex', unreadCount > 0);
+        summary.textContent = unreadCount + ' unread notification' + (unreadCount === 1 ? '' : 's');
+        if (markAllButton) markAllButton.disabled = unreadCount === 0;
+
+        list.replaceChildren();
+        if (!data.notifications.length) {
+          var emptyMessage = document.createElement('p');
+          emptyMessage.className = 'px-4 py-6 text-center text-xs text-slate-500';
+          emptyMessage.textContent = 'No notifications yet.';
+          list.appendChild(emptyMessage);
+          return;
+        }
+
+        data.notifications.forEach(function (notification) {
+          var link = document.createElement('a');
+          link.href = notification.url;
+          link.className = 'flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50';
+          if (!notification.is_read) link.classList.add('bg-indigo-50/50');
+
+          var icon = document.createElement('span');
+          icon.className = 'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-600';
+          var bell = document.createElement('i');
+          bell.className = 'fa-regular fa-bell text-xs';
+          icon.appendChild(bell);
+
+          var content = document.createElement('div');
+          content.className = 'min-w-0 flex-1';
+          var title = document.createElement('p');
+          title.className = 'text-xs font-semibold text-slate-900';
+          title.textContent = 'New Complaint Submitted';
+          var message = document.createElement('p');
+          message.className = 'mt-0.5 truncate text-xs text-slate-600';
+          message.textContent = notification.message;
+          var time = document.createElement('p');
+          time.className = 'mt-1 text-[11px] text-slate-400';
+          time.textContent = notification.time_ago;
+          content.appendChild(title);
+          content.appendChild(message);
+          content.appendChild(time);
+          link.appendChild(icon);
+          link.appendChild(content);
+          list.appendChild(link);
+        });
+      }
+
+      function refreshNotifications() {
+        window.fetch(feed.getAttribute('data-feed-url'), {
+          credentials: 'same-origin',
+          headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Notification refresh failed with status ' + response.status);
+            return response.json();
+          })
+          .then(renderNotifications)
+          .catch(function (error) {
+            console.error('Unable to refresh admin notifications.', error);
+          });
+      }
+
+      window.setInterval(refreshNotifications, 15000);
     }
 
     dropdowns.forEach(function (dropdown) {
@@ -236,6 +317,9 @@
    */
   function initDashboardCharts() {
     if (typeof Chart === 'undefined') return;
+    var chartDataElement = document.getElementById('dashboard-chart-data');
+    if (!chartDataElement) return;
+    var chartData = JSON.parse(chartDataElement.textContent);
 
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.color = '#64748b';
@@ -246,11 +330,11 @@
       new Chart(overviewCtx, {
         type: 'line',
         data: {
-          labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          labels: chartData.monthly_labels,
           datasets: [
             {
               label: 'Submitted',
-              data: [44, 52, 68, 79, 64, 71, 50],
+              data: chartData.submitted_values,
               borderColor: '#102a43',
               backgroundColor: 'rgba(16, 42, 67, 0.10)',
               borderWidth: 2.5,
@@ -261,7 +345,7 @@
             },
             {
               label: 'Resolved',
-              data: [38, 45, 54, 61, 58, 63, 42],
+              data: chartData.resolved_values,
               borderColor: '#10b981',
               backgroundColor: 'rgba(16, 185, 129, 0.06)',
               borderWidth: 2.5,
@@ -300,14 +384,19 @@
     // 2. Doughnut Chart: Complaints by Status
     var statusCtx = document.getElementById('complaintsStatusChart');
     if (statusCtx) {
+      var hasStatusData = chartData.status_values.some(function (value) {
+        return value > 0;
+      });
       new Chart(statusCtx, {
         type: 'doughnut',
         data: {
-          labels: ['Pending', 'In Progress', 'Resolved', 'Rejected'],
+          labels: hasStatusData ? chartData.status_labels : ['No complaints'],
           datasets: [
             {
-              data: [47, 92, 271, 18],
-              backgroundColor: ['#d4af37', '#102a43', '#10b981', '#e11d48'],
+              data: hasStatusData ? chartData.status_values : [1],
+              backgroundColor: hasStatusData
+                ? ['#d4af37', '#102a43', '#10b981', '#e11d48']
+                : ['#e2e8f0'],
               borderWidth: 2,
               borderColor: '#ffffff',
               hoverOffset: 6
@@ -331,18 +420,11 @@
       new Chart(categoryCtx, {
         type: 'bar',
         data: {
-          labels: [
-            'IT & Network',
-            'Electrical & Utilities',
-            'Hostel & Housing',
-            'Finance & Billing',
-            'Classroom AV',
-            'Campus Security'
-          ],
+          labels: chartData.category_labels,
           datasets: [
             {
               label: 'Complaints',
-              data: [128, 76, 94, 52, 46, 32],
+              data: chartData.category_values,
               backgroundColor: '#102a43',
               borderRadius: 8,
               barPercentage: 0.55
