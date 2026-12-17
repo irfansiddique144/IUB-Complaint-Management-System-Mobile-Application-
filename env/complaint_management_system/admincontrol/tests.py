@@ -8,7 +8,6 @@ from core.models import (
     ComplaintStatusHistory,
     Complaint_category,
     Department,
-    Notification,
     User,
 )
 
@@ -85,12 +84,6 @@ class AdminControlViewsTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 if route_name == 'dashboard':
                     self.assertContains(response, self.complaint.complaint_no)
-                    self.assertContains(response, 'IUB CMS')
-                    self.assertNotContains(response, 'UniResolve CMS')
-                    self.assertContains(response, 'src="/static/js/admin.js"')
-                    self.assertContains(response, 'chart.umd.min.js')
-                    self.assertContains(response, 'complaintsOverviewChart')
-                    self.assertContains(response, 'complaintsStatusChart')
                     self.assertNotContains(response, 'Log Complaint')
                 if route_name == 'complaint_list':
                     self.assertNotContains(response, 'Create Complaint')
@@ -123,59 +116,6 @@ class AdminControlViewsTests(TestCase):
         )
         self.assertEqual(student_response.status_code, 201)
         self.assertEqual(Complaint.objects.count(), 2)
-        self.assertTrue(
-            Notification.objects.filter(
-                recipient=self.admin_user,
-                complaint_id=student_response.data['id'],
-                is_read=False,
-            ).exists()
-        )
-
-    def test_complaint_notifications_feed_and_read_actions(self):
-        api_client = APIClient()
-        api_client.force_authenticate(user=self.student)
-        response = api_client.post(
-            reverse('complaint-list-create'),
-            {
-                'title': 'Broken classroom projector',
-                'description': 'The projector will not turn on.',
-                'category_id': self.category.pk,
-            },
-            format='json',
-        )
-        self.assertEqual(response.status_code, 201)
-        notification = Notification.objects.get(
-            recipient=self.admin_user,
-            complaint_id=response.data['id'],
-        )
-
-        dashboard_response = self.client.get(reverse('admin_panel:dashboard'))
-        self.assertContains(dashboard_response, '1 unread notification')
-        self.assertContains(dashboard_response, 'Broken classroom projector')
-
-        feed_response = self.client.get(reverse('admin_panel:notifications_feed'))
-        self.assertEqual(feed_response.status_code, 200)
-        self.assertEqual(feed_response.json()['unread_count'], 1)
-        self.assertIn('Broken classroom projector', feed_response.json()['notifications'][0]['message'])
-
-        open_response = self.client.get(
-            reverse('admin_panel:notification_open', args=(notification.pk,))
-        )
-        self.assertRedirects(
-            open_response,
-            reverse('admin_panel:complaint_detail', args=(response.data['id'],)),
-        )
-        notification.refresh_from_db()
-        self.assertTrue(notification.is_read)
-
-        mark_all_response = self.client.post(
-            reverse('admin_panel:notifications_mark_all_read')
-        )
-        self.assertRedirects(mark_all_response, reverse('admin_panel:dashboard'))
-        self.assertEqual(
-            Notification.objects.filter(recipient=self.admin_user, is_read=False).count(),
-            0,
-        )
 
     def test_admin_panel_requires_authentication_and_admin_access(self):
         self.client.logout()

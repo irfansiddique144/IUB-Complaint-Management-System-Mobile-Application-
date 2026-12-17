@@ -131,19 +131,3 @@ class ComplaintStatusHistory(models.Model):
 
     def __str__(self):
         return f"{self.complaint.complaint_no}: {self.old_status} -> {self.new_status}"
-
-
-class Notification(models.Model):
-    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
-    complaint = models.ForeignKey(Complaint, on_delete=models.CASCADE, related_name="notifications")
-    is_read = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-        indexes = [
-            models.Index(fields=["recipient", "is_read", "created_at"]),
-        ]
-
-    def __str__(self):
-        return f"New complaint notification for {self.recipient.username}: {self.complaint.complaint_no}"
